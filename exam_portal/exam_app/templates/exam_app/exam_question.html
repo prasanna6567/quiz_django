@@ -1,0 +1,179 @@
+{% extends 'exam_app/base.html' %}
+
+{% block title %}Exam - Online Exam Portal{% endblock %}
+
+{% block content %}
+<div class="exam-container">
+    <div class="exam-header">
+        <div class="exam-title">
+            <h2>{{ exam.title }}</h2>
+            <p class="exam-level">Level: <strong>{{ exam.get_level_display }}</strong></p>
+        </div>
+        <div class="exam-timer">
+            <div class="timer-display" id="timer">
+                <span id="minutes">{{ exam.duration_minutes }}</span>:<span id="seconds">00</span>
+            </div>
+            <p class="timer-label">Time Remaining</p>
+        </div>
+    </div>
+    
+    <div class="progress-section">
+        <div class="progress-info">
+            <span class="progress-text">Question <strong id="current-q">{{ current_question }}</strong> of <strong>{{ total_questions }}</strong></span>
+            <span class="answers-count">Answered: <strong id="answered-count">0</strong></span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: {{ progress_percentage }}%"></div>
+        </div>
+    </div>
+    
+    <div class="question-container" id="question-container">
+        <div class="question-card fade-in">
+            <h3 class="question-text">{{ question.question_text }}</h3>
+            
+            <form id="question-form" method="POST" action="{% url 'save_answer' %}">
+                {% csrf_token %}
+                <input type="hidden" name="question_id" value="{{ question.id }}">
+                
+                <div class="options-grid">
+                    {% for option_num, option_text in options %}
+                    <div class="option-wrapper">
+                        <input 
+                            type="radio" 
+                            name="selected_option" 
+                            id="option{{ option_num }}" 
+                            value="{{ option_num }}"
+                            {% if selected_answer == option_num %}checked{% endif %}
+                            class="option-input"
+                            data-question-id="{{ question.id }}"
+                            onclick="selectAnswer(this)"
+                        >
+                        <label for="option{{ option_num }}" class="option-label">
+                            <span class="option-letter">{{ option_num }}</span>
+                            <span class="option-text">{{ option_text }}</span>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="exam-controls">
+        <form method="POST" action="{% url 'previous_question' %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary" {% if current_question == 1 %}disabled{% endif %}>
+                ← Previous
+            </button>
+        </form>
+        
+        {% if current_question == total_questions %}
+            <form method="POST" action="{% url 'exam_review' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">
+                    Review Answers →
+                </button>
+            </form>
+        {% else %}
+            <form method="POST" action="{% url 'next_question' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary" id="next-btn">
+                    Next →
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+let startMinutes = {{ duration_minutes }};
+let elapsedMinutes = {{ elapsed_minutes }};
+let startSeconds = 0;
+let timeRemaining = (startMinutes - elapsedMinutes) * 60 - startSeconds;
+let totalSeconds = startMinutes * 60;
+
+function updateTimer() {
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    
+    document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    
+    // Change color based on time remaining
+    const timerDisplay = document.querySelector('.timer-display');
+    if (minutes < 5) {
+        timerDisplay.style.color = '#ff6b6b';
+    }
+    if (minutes === 0 && seconds === 0) {
+        handleTimeUp();
+    }
+    
+    timeRemaining--;
+}
+
+function handleTimeUp() {
+    clearInterval(timerInterval);
+    alert('Time is up! Your exam will be auto-submitted.');
+    window.location.href = '{% url "exam_review" %}';
+}
+
+const timerInterval = setInterval(updateTimer, 1000);
+updateTimer();
+
+function selectAnswer(radio) {
+    const formData = new FormData(document.getElementById('question-form'));
+    
+    fetch('{% url "save_answer" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    }).then(response => response.json())
+     .then(data => {
+        if (data.success) {
+            updateAnsweredCount();
+            // Auto move to next question after 500ms
+            setTimeout(() => {
+                document.getElementById('next-btn').click();
+            }, 500);
+        }
+    });
+}
+
+function updateAnsweredCount() {
+    const checked = document.querySelectorAll('input[type="radio"]:checked').length;
+    document.getElementById('answered-count').textContent = checked;
+}
+
+// Update on page load
+updateAnsweredCount();
+
+// Prevent accidental unload
+window.addEventListener('beforeunload', function(e) {
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+});
+
+// Fade-in animation
+document.querySelector('.question-card').style.animation = 'fadeIn 0.5s ease-in';
+</script>
+
+<style>
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .fade-in {
+        animation: fadeIn 0.5s ease-in;
+    }
+</style>
+{% endblock %}

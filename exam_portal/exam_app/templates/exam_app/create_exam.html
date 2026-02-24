@@ -1,0 +1,45 @@
+{% extends 'exam_app/base.html' %}
+{% block title %}Create Exam{% endblock %}
+
+{% block content %}
+<h2>Create Exam (Teacher)</h2>
+
+{% if created %}
+    <div class="alert alert-success">
+        Exam created successfully. Share this code with students: <strong>{{ exam_code }}</strong>
+    </div>
+{% endif %}
+
+<form method="post" class="form">
+    {% csrf_token %}
+    <div class="form-row">
+        <label>Subject</label>
+        {{ form.subject }}
+    </div>
+    <div class="form-row">
+        <label>Topic</label>
+        {{ form.topic }}
+    </div>
+    <div class="form-row">
+        <label>Level</label>
+        {{ form.level }}
+    </div>
+    <div class="form-row">
+        <label>Total Questions</label>
+        {{ form.total_questions }}
+    </div>
+    <div class="form-row">
+        <label>Duration (minutes)</label>
+        {{ form.duration_minutes }}
+    </div>
+    <div class="form-row">
+        <label>Title (optional)</label>
+        {{ form.title }}
+    </div>
+
+    <div class="form-row">
+        <button type="submit" class="btn">Create Exam & Generate Code</button>
+    </div>
+</form>
+
+{% endblock %}

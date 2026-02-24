@@ -1,0 +1,282 @@
+{% extends 'exam_app/base.html' %}
+
+{% block title %}Exam Result - Online Exam Portal{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="result-card">
+        <div class="result-header">
+            <h2>Exam Completed!</h2>
+            <p class="result-subtitle">{{ attempt.exam.title }}</p>
+        </div>
+        
+        <div class="score-circle">
+            <div class="circle-inner">
+                <div class="percentage-display">{{ attempt.percentage }}%</div>
+                <div class="score-display">{{ attempt.score }}/{{ attempt.total_questions }}</div>
+            </div>
+        </div>
+        
+        <div class="performance-message">
+            <p class="message-text">{{ performance_message }}</p>
+        </div>
+        
+        <div class="result-details-grid">
+            <div class="result-item">
+                <div class="result-icon">✓</div>
+                <div class="result-content">
+                    <span class="result-label">Correct Answers</span>
+                    <span class="result-value correct">{{ correct_answers }}</span>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-icon">✗</div>
+                <div class="result-content">
+                    <span class="result-label">Incorrect Answers</span>
+                    <span class="result-value incorrect">{{ incorrect_answers }}</span>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-icon">⏱️</div>
+                <div class="result-content">
+                    <span class="result-label">Time Taken</span>
+                    <span class="result-value">{{ time_taken }} min</span>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-icon">📅</div>
+                <div class="result-content">
+                    <span class="result-label">Completed On</span>
+                    <span class="result-value">{{ attempt.completed_at|date:"M d, Y g:i A" }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-progress">
+            <div class="progress-title">
+                <span>Overall Performance</span>
+                <span class="progress-percentage">{{ attempt.percentage }}%</span>
+            </div>
+            <div class="progress-bar-large">
+                <div class="progress-fill-large" style="width: {{ attempt.percentage }}%"></div>
+            </div>
+            <div class="progress-labels">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
+            </div>
+        </div>
+        
+        <div class="result-actions">
+            <a href="{% url 'leaderboard' attempt.exam.id %}" class="btn btn-secondary">
+                View Leaderboard
+            </a>
+            <a href="{% url 'enter_exam_code' %}" class="btn btn-primary">
+                Take Another Exam
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .result-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 200px);
+        padding: 2rem 1rem;
+    }
+    
+    .result-card {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 2.5rem;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+    }
+    
+    .result-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .result-header h2 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .result-subtitle {
+        color: #888;
+        font-size: 1.1rem;
+    }
+    
+    .score-circle {
+        display: flex;
+        justify-content: center;
+        margin: 2rem 0;
+    }
+    
+    .circle-inner {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+        border: 2px solid rgba(102, 126, 234, 0.5);
+        box-shadow: 0 0 40px rgba(102, 126, 234, 0.3);
+    }
+    
+    .percentage-display {
+        font-size: 3rem;
+        font-weight: bold;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .score-display {
+        font-size: 1.3rem;
+        color: #888;
+    }
+    
+    .performance-message {
+        text-align: center;
+        margin: 2rem 0;
+        padding: 1.5rem;
+        background: rgba(76, 175, 80, 0.1);
+        border-left: 4px solid #4CAF50;
+        border-radius: 8px;
+    }
+    
+    .message-text {
+        font-size: 1.1rem;
+        color: #4CAF50;
+        font-weight: 600;
+    }
+    
+    .result-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+    }
+    
+    .result-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+    }
+    
+    .result-icon {
+        font-size: 2rem;
+    }
+    
+    .result-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .result-label {
+        display: block;
+        color: #888;
+        font-size: 0.85rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .result-value {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .result-value.correct {
+        color: #4CAF50;
+    }
+    
+    .result-value.incorrect {
+        color: #f44336;
+    }
+    
+    .result-progress {
+        margin: 2rem 0;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+    }
+    
+    .progress-title {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+    
+    .progress-percentage {
+        color: #667eea;
+    }
+    
+    .progress-bar-large {
+        width: 100%;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 0.75rem;
+    }
+    
+    .progress-fill-large {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        transition: width 1s ease-out;
+    }
+    
+    .progress-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #666;
+    }
+    
+    .result-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .result-actions .btn {
+        flex: 1;
+    }
+    
+    @media (max-width: 600px) {
+        .result-card {
+            padding: 1.5rem;
+        }
+        
+        .circle-inner {
+            width: 150px;
+            height: 150px;
+        }
+        
+        .percentage-display {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}

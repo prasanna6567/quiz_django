@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Online Exam Portal{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'exam_app/css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>📝 Exam Portal</h1>
+            </div>
+            <ul class="nav-menu">
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <li><a href="{% url 'create_exam' %}" class="nav-link">Create Exam</a></li>
+                    {% endif %}
+                    <li><span class="user-greeting">Welcome, {{ user.first_name|default:user.username }}</span></li>
+                    <li><a href="{% url 'logout' %}" class="nav-link">Logout</a></li>
+                {% else %}
+                    <li><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+                    <li><a href="{% url 'register' %}" class="nav-link">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                        <span class="close-alert">&times;</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Online Exam Management System. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Close alerts
+        document.querySelectorAll('.close-alert').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.parentElement.style.display = 'none';
+            });
+        });
+
+        // Prevent copy paste in exam
+        document.addEventListener('copy', function(e) {
+            if (window.location.pathname.includes('exam/question')) {
+                e.preventDefault();
+                alert('Copy is disabled during exam!');
+            }
+        });
+
+        // Prevent paste
+        document.addEventListener('paste', function(e) {
+            if (window.location.pathname.includes('exam/question')) {
+                e.preventDefault();
+                alert('Paste is disabled during exam!');
+            }
+        });
+
+        // Disable right click on exam page
+        document.addEventListener('contextmenu', function(e) {
+            if (window.location.pathname.includes('exam/question')) {
+                e.preventDefault();
+                alert('Right-click is disabled during exam!');
+            }
+        });
+
+        // Prevent back button misuse
+        window.addEventListener('popstate', function(e) {
+            if (window.location.pathname.includes('exam/question')) {
+                alert('You cannot go back during the exam!');
+                window.history.forward();
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

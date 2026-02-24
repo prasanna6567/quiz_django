@@ -1,0 +1,441 @@
+================================================================================
+ONLINE EXAM MANAGEMENT SYSTEM - SETUP & INSTALLATION INSTRUCTIONS
+================================================================================
+
+Project Name: Online Exam Portal
+Version: 1.0
+Created: February 2026
+Technology: Django + HTML/CSS/JavaScript
+
+================================================================================
+SYSTEM REQUIREMENTS
+================================================================================
+
+Required:
+- Python 3.8 or higher
+- pip (Python package manager)
+- SQLite3 (included with Python)
+- Any modern web browser
+
+Recommended:
+- Virtual environment (venv or virtualenv)
+- Git for version control
+- Code editor (VS Code, PyCharm, etc.)
+
+================================================================================
+INSTALLATION STEPS (WINDOWS)
+================================================================================
+
+Step 1: Navigate to Project Directory
+────────────────────────────────────
+cd e:\django_quiz\exam_portal
+
+Step 2: Create Virtual Environment (Recommended)
+────────────────────────────────────
+python -m venv venv
+venv\Scripts\activate
+
+You should see (venv) at the start of your command line.
+
+Step 3: Install Dependencies
+────────────────────────────────────
+pip install -r requirements.txt
+
+Or install individually:
+pip install Django==5.2.11
+
+Step 4: Database Setup (Already Done)
+────────────────────────────────────
+Migrations are already created and applied.
+Database file: db.sqlite3
+Just verify the file exists in the project root.
+
+If needed, you can reset:
+  - Delete db.sqlite3
+  - Run: python manage.py migrate
+
+Step 5: Create Superuser (Admin Account)
+────────────────────────────────────
+python manage.py createsuperuser
+
+You'll be prompted for:
+  Username: (e.g., admin)
+  Email: (e.g., admin@example.com)
+  Password: (create a secure password)
+  Password (again): (confirm)
+
+Example:
+  Username: admin
+  Email: admin@example.com
+  Password: MySecurePass123!
+
+Step 6: Load Sample Data (Optional but Recommended)
+────────────────────────────────────
+python populate_sample_data.py
+
+This creates sample subjects, topics, questions, and exams.
+
+Step 7: Collect Static Files
+────────────────────────────────────
+python manage.py collectstatic --noinput
+
+Step 8: Start Development Server
+────────────────────────────────────
+python manage.py runserver
+
+Expected output:
+  Watching for file changes with StatReloader
+  Quit the server with CTRL-BREAK.
+  Starting development server at http://127.0.0.1:8000/
+  Quit the server with CTRL-C.
+
+================================================================================
+INSTALLATION STEPS (MAC/LINUX)
+================================================================================
+
+Step 1: Navigate to Project Directory
+────────────────────────────────────
+cd path/to/exam_portal
+
+Step 2: Create Virtual Environment
+────────────────────────────────────
+python3 -m venv venv
+source venv/bin/activate
+
+Step 3: Install Dependencies
+────────────────────────────────────
+pip install -r requirements.txt
+
+Step 4-8: Same as Windows (above)
+
+When running commands, use:
+- python (not python3) when venv is activated
+- python3 (if venv is not activated)
+
+================================================================================
+VERIFICATION - IS IT WORKING?
+================================================================================
+
+Open your browser and visit:
+
+1. Homepage (Anonymous Access)
+   http://127.0.0.1:8000/
+   Expected: Beautiful landing page with features
+
+2. Admin Panel (Requires Login)
+   http://127.0.0.1:8000/admin/
+   Login with superuser credentials
+   Expected: Django admin panel with Subjects, Topics, Questions, Exams
+
+3. Register Page
+   http://127.0.0.1:8000/register/
+   Expected: Registration form
+
+4. Login Page
+   http://127.0.0.1:8000/login/
+   Expected: Login form
+
+5. Try Taking an Exam (If sample data loaded)
+   - Register as student
+   - Login
+   - Enter exam code from sample data:
+     * Algebra Basics Test: TCTE310
+     * Physics Fundamentals: DEQZDXB
+   - Start exam
+   - Complete and view results
+
+================================================================================
+ADMIN PANEL GUIDE
+================================================================================
+
+Access: http://127.0.0.1:8000/admin/
+
+Create Content:
+  1. Subjects
+     - Click "Add Subject"
+     - Enter name (e.g., "Mathematics", "Science")
+     - Click "Save"
+
+  2. Topics
+     - Click "Add Topic"
+     - Select Subject
+     - Enter name (e.g., "Algebra", "Physics")
+     - Click "Save"
+
+  3. Questions
+     - Click "Add Question"
+     - Select Subject and Topic
+     - Choose Difficulty (easy/medium/hard)
+     - Enter question text
+     - Enter all 4 options
+     - Select correct option (1-4)
+     - Click "Save"
+     - Create multiple questions (aim for 10+ per topic)
+
+  4. Exams
+     - Click "Add Exam"
+     - Enter Title
+     - Select Subject and Topic
+     - Choose Level
+     - Enter Total Questions (must match available questions)
+     - Enter Duration in minutes
+     - Click "Save" (Exam Code auto-generates!)
+     - Note: Exam Code appears in list view
+
+Share Exam Codes:
+  - Copy exam code from admin panel
+  - Share with students (email, SMS, announcement, etc.)
+  - Students use code to access exam
+
+View Exam Attempts:
+  - Click "Exam Attempts"
+  - See all students who took exams
+  - View their scores, time taken, percentage
+  - Cannot delete attempts (read-only in UI)
+
+================================================================================
+STUDENT FLOW
+================================================================================
+
+1. Visit Homepage
+   http://127.0.0.1:8000/
+   See exam statistics
+
+2. Register
+   http://127.0.0.1:8000/register/
+   - Enter personal details
+   - Create username and password
+   - Submit
+
+3. Login
+   http://127.0.0.1:8000/login/
+   - Enter credentials
+   - Submit
+
+4. Dashboard (Enter Exam Code)
+   http://127.0.0.1:8000/enter-code/
+   - View previous exams taken
+   - Enter exam code shared by teacher
+   - Click "Start Exam"
+
+5. Take Exam
+   - Read question
+   - Click option to select answer
+   - Auto-advances to next question
+   - Monitor countdown timer
+   - Can click "Previous" to go back
+   - On last question: "Review Answers"
+
+6. Review
+   - See all questions with selected answers
+   - Can change answers
+   - Click "Submit Exam" when ready
+
+7. Results
+   - View score (X/Y)
+   - View percentage
+   - Check time taken
+   - Read performance message
+   - Click "View Leaderboard" to see rankings
+   - Click "Take Another Exam" to enter more code
+
+================================================================================
+IMPORTANT NOTES
+================================================================================
+
+✓ Sessions are stored in database
+✓ Exam timing starts when exam is clicked
+✓ Timer automatically submits when time runs out
+✓ Questions are randomly shuffled each exam
+✓ Options are randomly shuffled each time
+✓ Copying/pasting disabled during exam
+✓ Right-click disabled during exam
+✓ Students can't take same exam twice
+✓ Results show immediately after submission
+✓ Leaderboard shows top 10 per exam
+✓ Admin can view all submissions
+
+================================================================================
+DEACTIVATING VIRTUAL ENVIRONMENT
+================================================================================
+
+When done developing, deactivate venv:
+
+Windows:
+  venv\Scripts\deactivate
+
+Mac/Linux:
+  deactivate
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Problem: "ModuleNotFoundError: No module named 'django'"
+Solution: Make sure venv is activated and run: pip install django
+
+Problem: Port 8000 is already in use
+Solution: Run: python manage.py runserver 8001
+         Or find which process uses port 8000 and close it
+
+Problem: Static files (CSS) not loading
+Solution: Run: python manage.py collectstatic --noinput
+          Then: python manage.py runserver
+
+Problem: Database locked error
+Solution: Delete db.sqlite3 (if development)
+          Run: python manage.py migrate
+          Start fresh
+
+Problem: Admin page not showing models
+Solution: Verify exam_app is in INSTALLED_APPS in settings.py
+          Run: python manage.py makemigrations
+          Run: python manage.py migrate
+
+Problem: Can't login after registration
+Solution: Create superuser: python manage.py createsuperuser
+          That's only for admin. Students register normally.
+
+Problem: Forgot admin password
+Solution: Create new admin:
+          python manage.py changepassword admin
+          Or: python manage.py createsuperuser
+
+Problem: Exam code not generating
+Solution: The system auto-generates 7-char alphanumeric codes
+          Check admin panel - code is shown after saving
+
+Problem: Questions not showing in exam
+Solution: Ensure Topic has questions created
+          Ensure selected Level matches questions
+          Ensure total_questions doesn't exceed available
+
+================================================================================
+PROJECT STRUCTURE
+================================================================================
+
+exam_portal/                          # Project root
+│
+├─ manage.py                          # Django management
+├─ db.sqlite3                         # Database
+├─ requirements.txt                   # Python dependencies
+├─ README.md                          # Full documentation
+├─ QUICK_START.md                     # Quick start guide
+├─ SETUP_INSTRUCTIONS.txt             # This file
+├─ .gitignore                         # Git ignore rules
+├─ populate_sample_data.py            # Sample data loader
+│
+├─ exam_portal/                       # Main project folder
+│  ├─ settings.py                     # Project settings
+│  ├─ urls.py                         # Main URL config
+│  ├─ wsgi.py                         # WSGI config
+│  ├─ asgi.py                         # ASGI config
+│  └─ __init__.py
+│
+└─ exam_app/                          # Main app folder
+   ├─ models.py                       # Database models
+   ├─ views.py                        # View functions
+   ├─ urls.py                         # App URLs
+   ├─ forms.py                        # Forms
+   ├─ admin.py                        # Admin config
+   │
+   ├─ migrations/                     # Database migrations
+   │  ├─ 0001_initial.py
+   │  └─ __init__.py
+   │
+   ├─ templates/exam_app/             # HTML templates
+   │  ├─ base.html
+   │  ├─ home.html
+   │  ├─ register.html
+   │  ├─ login.html
+   │  ├─ enter_exam_code.html
+   │  ├─ exam_question.html
+   │  ├─ review.html
+   │  ├─ result.html
+   │  └─ leaderboard.html
+   │
+   └─ static/exam_app/                # Static files
+      └─ css/
+         └─ style.css
+
+================================================================================
+DEPLOYMENT NOTES
+================================================================================
+
+Before deploying to production:
+
+1. Set DEBUG = False in settings.py
+2. Update ALLOWED_HOSTS with your domain
+3. Change SECRET_KEY to a random secure value
+4. Set SESSION_COOKIE_SECURE = True
+5. Set CSRF_COOKIE_SECURE = True
+6. Use production database (PostgreSQL recommended)
+7. Use production web server (Gunicorn/uWSGI)
+8. Set up HTTPS/SSL certificate
+9. Use environment variables for sensitive data
+10. Run: python manage.py check --deploy
+
+================================================================================
+VERSION HISTORY
+================================================================================
+
+v1.0 (February 2026) - Initial Release
+  ✓ Student registration and authentication
+  ✓ Admin panel for content management
+  ✓ Multiple choice questions
+  ✓ Timed exams with countdown
+  ✓ Auto-shuffle questions and options
+  ✓ Session-based exam tracking
+  ✓ Instant result calculation
+  ✓ Leaderboard functionality
+  ✓ Beautiful UI with animations
+  ✓ Responsive design
+  ✓ Security features
+
+================================================================================
+GETTING HELP
+================================================================================
+
+1. Read README.md (comprehensive documentation)
+2. Read QUICK_START.md (quick reference)
+3. Check code comments in models.py, views.py
+4. Review Django documentation: https://docs.djangoproject.com/
+5. Google: [Django error message]
+
+================================================================================
+SUCCESS CHECKLIST
+================================================================================
+
+Before you start using the system, verify:
+
+[ ] Python 3.8+ installed
+[ ] Project directory navigated
+[ ] Virtual environment created and activated
+[ ] Dependencies installed (pip install -r requirements.txt)
+[ ] Migrations applied (python manage.py migrate)
+[ ] Superuser created (python manage.py createsuperuser)
+[ ] Sample data loaded (python populate_sample_data.py)
+[ ] Server starts (python manage.py runserver)
+[ ] Homepage loads (http://127.0.0.1:8000/)
+[ ] Admin login works (http://127.0.0.1:8000/admin/)
+[ ] Sample exam visible in admin
+[ ] Student can register
+[ ] Student can login
+[ ] Student can enter exam code
+[ ] Student can take exam and see results
+[ ] Leaderboard displays top students
+
+================================================================================
+
+🎉 CONGRATULATIONS! 🎉
+
+Your Online Exam Management System is ready to use!
+
+Start by:
+1. Creating your admin account
+2. Loading sample data
+3. Creating your own subjects, topics, and questions
+4. Creating exams and sharing codes with students
+5. Monitoring performance in the admin panel
+
+===============================================================================

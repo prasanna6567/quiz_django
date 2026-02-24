@@ -1,0 +1,105 @@
+{% extends 'exam_app/base.html' %}
+
+{% block title %}Enter Exam Code - Online Exam Portal{% endblock %}
+
+{% block content %}
+<div class="exam-code-section">
+    <div class="exam-code-card">
+        <h2>Take an Exam</h2>
+        <p class="subtitle">Enter the exam code shared by your teacher</p>
+        
+        <form method="POST" class="exam-code-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.exam_code.id_for_label }}">Exam Code</label>
+                {{ form.exam_code }}
+                {% if form.exam_code.errors %}
+                    <span class="error-text">{{ form.exam_code.errors.0 }}</span>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-full">Start Exam</button>
+        </form>
+    </div>
+    
+    {% if previous_exams %}
+    <div class="previous-exams-section">
+        <h3>Your Previous Exams</h3>
+        <div class="exams-list">
+            {% for attempt in previous_exams %}
+            <div class="exam-history-card">
+                <div class="exam-info">
+                    <h4>{{ attempt.exam.title }}</h4>
+                    <p class="exam-code">Code: <strong>{{ attempt.exam.exam_code }}</strong></p>
+                    <p class="exam-meta">{{ attempt.completed_at|date:"M d, Y" }}</p>
+                </div>
+                <div class="exam-score">
+                    <div class="score-display">
+                        <span class="score-number">{{ attempt.score }}/{{ attempt.total_questions }}</span>
+                        <span class="score-percentage">({{ attempt.percentage }}%)</span>
+                    </div>
+                    <p class="exam-duration">⏱️ {{ attempt.time_taken_minutes }} mins</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .exam-history-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .exam-info h4 {
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .exam-code {
+        color: #888;
+        font-size: 0.9rem;
+    }
+    
+    .exam-meta {
+        color: #666;
+        font-size: 0.85rem;
+    }
+    
+    .exam-score {
+        text-align: right;
+    }
+    
+    .score-display {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+    
+    .score-number {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #4CAF50;
+    }
+    
+    .score-percentage {
+        color: #888;
+        font-size: 0.9rem;
+    }
+    
+    .exam-duration {
+        color: #666;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}

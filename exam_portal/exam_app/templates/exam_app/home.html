@@ -1,0 +1,143 @@
+{% extends 'exam_app/base.html' %}
+
+{% block title %}Home - Online Exam Portal{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Welcome to Online Exam Portal</h1>
+        <p class="hero-subtitle">Take exams, test your knowledge, and compete with others</p>
+        
+        {% if user.is_authenticated %}
+            <div class="button-group">
+                {% if user.is_staff %}
+                    <a href="{% url 'teacher_dashboard' %}" class="btn btn-primary">Teacher Dashboard</a>
+                {% else %}
+                    <a href="{% url 'enter_exam_code' %}" class="btn btn-primary">Take Exam</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="button-group">
+                <p style="text-align: center; margin-bottom: 20px; color: #666;">Choose your role to continue:</p>
+                <div class="role-selection">
+                    <a href="{% url 'teacher_login' %}" class="btn btn-teacher" style="display: inline-block; margin: 0 10px;">
+                        <span style="font-size: 24px; display: block; margin-bottom: 5px;">👨‍🏫</span>
+                        Login as Teacher
+                    </a>
+                    <a href="{% url 'login' %}" class="btn btn-student" style="display: inline-block; margin: 0 10px;">
+                        <span style="font-size: 24px; display: block; margin-bottom: 5px;">👨‍🎓</span>
+                        Login as Student
+                    </a>
+                </div>
+                <p style="text-align: center; margin-top: 20px;">
+                    Don't have an account? <a href="{% url 'register' %}" style="color: #007bff; text-decoration: none; font-weight: 500;">Register here</a> (Student)
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="stats-section">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_exams }}</div>
+        <div class="stat-label">Active Exams</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_students }}</div>
+        <div class="stat-label">Students</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_exams|add:'100' }}</div>
+        <div class="stat-label">Questions</div>
+    </div>
+</div>
+
+<div class="features-section">
+    <h2>Features</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3>Multiple Choice Questions</h3>
+            <p>Answer carefully selected questions across various difficulty levels.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⏱️</div>
+            <h3>Timed Exams</h3>
+            <p>Complete exams within the specified time duration to test your speed.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🏆</div>
+            <h3>Leaderboard</h3>
+            <p>See how you rank compared to other students on the leaderboard.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Instant Results</h3>
+            <p>Get immediate feedback with detailed performance analysis.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Secure</h3>
+            <p>Your data is protected with secure authentication and encryption.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Responsive Design</h3>
+            <p>Take exams on any device with our responsive interface.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+.role-selection {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.btn-teacher {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    padding: 20px 30px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+    min-width: 180px;
+}
+
+.btn-teacher:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4) !important;
+}
+
+.btn-student {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+    color: white !important;
+    padding: 20px 30px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+    min-width: 180px;
+}
+
+.btn-student:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px rgba(245, 87, 108, 0.4) !important;
+}
+
+@media (max-width: 768px) {
+    .role-selection {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .btn-teacher, .btn-student {
+        width: 90%;
+        min-width: unset;
+    }
+}
+</style>
+{% endblock %}

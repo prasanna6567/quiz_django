@@ -1,0 +1,293 @@
+{% extends 'exam_app/base.html' %}
+
+{% block title %}Review Exam - Online Exam Portal{% endblock %}
+
+{% block content %}
+<div class="review-container">
+    <div class="review-header">
+        <h2>Review Your Answers</h2>
+        <p class="review-subtitle">You have answered {{ total_answered }} out of {{ total_questions }} questions</p>
+        
+        <div class="review-stats">
+            <div class="stat-item">
+                <span class="stat-label">Exam</span>
+                <span class="stat-value">{{ exam.title }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Total Questions</span>
+                <span class="stat-value">{{ total_questions }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Answered</span>
+                <span class="stat-value">{{ total_answered }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Not Answered</span>
+                <span class="stat-value">{{ total_questions|add:"-"|add:total_answered }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="review-list">
+        {% for item in review_data %}
+        <div class="review-question-card">
+            <div class="question-number">
+                <span class="badge">{{ item.number }}</span>
+            </div>
+            
+            <div class="question-content">
+                <h4 class="question-heading">{{ item.question.question_text }}</h4>
+                
+                <div class="review-options">
+                    {% for option_num, option_text in item.options %}
+                    <div class="review-option {% if option_num == item.selected_option %}selected{% endif %} {% if option_num == item.correct_option %}correct{% endif %}">
+                        <div class="option-radio">
+                            <input 
+                                type="radio" 
+                                name="option_{{ item.question.id }}" 
+                                id="op_{{ item.question.id }}_{{ option_num }}"
+                                value="{{ option_num }}"
+                                {% if option_num == item.selected_option %}checked{% endif %}
+                            >
+                            <label for="op_{{ item.question.id }}_{{ option_num }}" class="review-option-label">
+                                <span class="option-letter">{{ option_num }}</span>
+                                <span class="option-text">{{ option_text }}</span>
+                            </label>
+                        </div>
+                        
+                        {% if option_num == item.correct_option and option_num == item.selected_option %}
+                        <span class="option-badge correct-badge">✓ Correct</span>
+                        {% elif option_num == item.correct_option %}
+                        <span class="option-badge correct-badge">✓ Correct Answer</span>
+                        {% elif option_num == item.selected_option and item.selected_option != item.correct_option %}
+                        <span class="option-badge wrong-badge">✗ Your Answer</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if item.is_correct == None %}
+                <div class="unanswered-note">
+                    ⚠️ This question was not answered
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="review-footer">
+        <p class="warning-text">
+            ⚠️ You can still change your answers before submitting. Click on an option to select/change your answer.
+        </p>
+        
+        <form method="POST" action="{% url 'submit_exam' %}" class="submit-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-large" onclick="return confirm('Are you sure you want to submit? You cannot change your answers after submission.')">
+                Submit Exam
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+// Allow changing answers before submission
+document.querySelectorAll('.review-option input[type="radio"]').forEach(input => {
+    input.addEventListener('change', function() {
+        const questionId = this.name.split('_')[1];
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{% url "save_answer" %}';
+        form.innerHTML = `
+            {% csrf_token %}
+            <input type="hidden" name="question_id" value="${questionId}">
+            <input type="hidden" name="selected_option" value="${this.value}">
+        `;
+        
+        // Submit via fetch
+        fetch('{% url "save_answer" %}', {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        });
+    });
+});
+</script>
+
+<style>
+    .review-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-item {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1rem;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .stat-label {
+        display: block;
+        color: #888;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-value {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #fff;
+    }
+    
+    .review-question-card {
+        display: flex;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .question-number {
+        flex-shrink: 0;
+    }
+    
+    .badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        font-weight: bold;
+        color: white;
+    }
+    
+    .question-content {
+        flex: 1;
+    }
+    
+    .question-heading {
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+    
+    .review-options {
+        display: grid;
+        gap: 0.75rem;
+    }
+    
+    .review-option {
+        position: relative;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .review-option.selected {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+    }
+    
+    .review-option.correct {
+        border-color: #4CAF50;
+        background: rgba(76, 175, 80, 0.1);
+    }
+    
+    .option-radio {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .option-radio input[type="radio"] {
+        cursor: pointer;
+        width: 18px;
+        height: 18px;
+    }
+    
+    .review-option-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        flex: 1;
+    }
+    
+    .option-letter {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: rgba(102, 126, 234, 0.3);
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+    
+    .option-text {
+        flex: 1;
+    }
+    
+    .option-badge {
+        display: inline-block;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .correct-badge {
+        background: #4CAF50;
+        color: white;
+    }
+    
+    .wrong-badge {
+        background: #f44336;
+        color: white;
+    }
+    
+    .unanswered-note {
+        margin-top: 1rem;
+        padding: 0.75rem;
+        background: rgba(255, 193, 7, 0.1);
+        border-left: 3px solid #FFC107;
+        color: #FFC107;
+        font-size: 0.9rem;
+    }
+    
+    .review-footer {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .warning-text {
+        color: #FFC107;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+    }
+    
+    .submit-form {
+        text-align: center;
+    }
+    
+    .btn-large {
+        padding: 1rem 3rem;
+        font-size: 1.1rem;
+    }
+</style>
+{% endblock %}
